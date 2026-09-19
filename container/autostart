@@ -1,1 +1,1 @@
-OSCAR20 &
+OSCAR20 >> /config/oscar-startup.log 2>&1 &

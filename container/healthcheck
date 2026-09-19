@@ -1,5 +1,6 @@
 #!/bin/sh
 set -eu
-# Transport and process liveness; actual import/chart readiness needs a UI test.
-curl --fail --silent --show-error --max-time 5 http://127.0.0.1:3000/ >/dev/null
+# A protected desktop returns 401 before login; both codes prove HTTP liveness.
+status=$(curl --silent --show-error --max-time 5 --output /dev/null --write-out '%{http_code}' http://127.0.0.1:3000/)
+case "$status" in 200|401) ;; *) exit 1 ;; esac
 pgrep -x OSCAR20 >/dev/null
