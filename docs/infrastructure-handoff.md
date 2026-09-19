@@ -34,3 +34,19 @@ process outside the original bridge-network plan; execution is not yet authorize
 After approval, Infrastructure owns the bounded empty-data diagnostic and cleanup.
 No real card data, Wi-Fi, global networking, existing-service changes, production,
 downloader, persistent host agent or scheduled execution. Stop on exposure.
+
+## Host implementation review completed
+
+Infrastructure commit `8de966334be21fb955792baf1ec512d1155b7b7c` reviewed
+2026-09-19 UTC, including relay, manual entry point, Compose and runbook.
+Independent rerun: 29 synthetic relay tests pass under installed Node24.18.0.
+Review found an escalation/CLI-close ambiguity: fixed to accept remote completion
+only on un-escalated zero exit without a signal. Regression verifies SIGTERM-close
+before second timer stops the session/candidate instead of freeing a reusable slot.
+No remaining source-review blocker was identified for the bounded diagnostic.
+
+Both implementations and synthetic evidence are ready. **User has the next action:**
+approve one revised network-none/temporary host-relay empty-data diagnostic.
+Infrastructure executes only after that approval and preserves all exclusions above.
+Live behavior, containment, Compose CLI validation and runtime identity remain
+unverified until the authorized preflight/diagnostic; no service has been started.
