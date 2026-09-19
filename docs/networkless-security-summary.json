@@ -1,0 +1,17 @@
+{
+  "implementation": "27c2d794a42faeaa9e83033c3a06759e4a3c0afd",
+  "imageId": "sha256:b52d47004e4a15029d3ff2080112471cc6cabf24b01e695e30d127537064deab",
+  "createdAt": "2026-09-18T23:01:18.903538114-07:00",
+  "counts": {
+    "LOW": 1103,
+    "HIGH": 295,
+    "MEDIUM": 1289,
+    "UNKNOWN": 498,
+    "CRITICAL": 7
+  },
+  "reportSha256": "4e9cc8763ac65a9e3291b6ee1a48a164fc38b97a9973b16942f429f0bce6e663",
+  "findingDeltaFromSelkies": {
+    "added": 0,
+    "removed": 0
+  }
+}

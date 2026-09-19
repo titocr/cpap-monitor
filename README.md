@@ -7,7 +7,7 @@ running locally on an Apple Silicon Mac Studio with OrbStack.
 - [Draft runtime contract](docs/container-runtime-contract.md)
 
 Status: maintained Selkies/Debian 13 replacement built and reviewed for the
-bounded empty-data diagnostic only. See [current security review](docs/selkies-security-review.md).
+bounded empty-data diagnostic only. See [current security review](docs/networkless-security-review.md).
 Infrastructure owns containment preflight and candidate execution. The
 [previous Kasm image failed review](docs/security-review.md) and must not run.
 The replacement retains OSCAR 2.0.1, uses its official checksum-verified ARM64
@@ -19,7 +19,7 @@ Infrastructure owns Compose deployment, host storage, ports and backup procedure
 Build (does not launch the application):
 
 ```sh
-docker build --platform linux/arm64 --build-arg APP_REVISION="$(git rev-parse HEAD)" --tag cpap-monitor/oscar:2.0.1-selkies-review .
+docker build --platform linux/arm64 --build-arg APP_REVISION="$(git rev-parse HEAD)" --tag cpap-monitor/oscar:2.0.1-networkless-review .
 ```
 
 Only `container/` and the Dockerfile enter the build context. Infrastructure owns

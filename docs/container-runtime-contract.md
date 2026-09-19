@@ -1,7 +1,7 @@
 # OSCAR container runtime contract — draft, not accepted
 
 **2026-09-19: Gate 1 permits only the bounded empty-data diagnostic.**
-See [Selkies review](selkies-security-review.md). Infrastructure must review the
+See [helper-bearing image review](networkless-security-review.md). Infrastructure must review the
 replacement and complete its containment preflight before launch.
 The [previous Kasm review](security-review.md) remains a historical rejection, not
 a review of this replacement.
@@ -16,7 +16,7 @@ commit and candidate evidence before accepting it. See [audit](image-audit.md).
 
 ## Image
 
-- Build: `docker build --platform linux/arm64 --build-arg APP_REVISION="$(git rev-parse HEAD)" --tag cpap-monitor/oscar:2.0.1-selkies-review .`
+- Build: `docker build --platform linux/arm64 --build-arg APP_REVISION="$(git rev-parse HEAD)" --tag cpap-monitor/oscar:2.0.1-networkless-review .`
 - Dockerfile: repository `Dockerfile`; context: repository root with allowlist in
   `.dockerignore`. No patient files or host configuration are included.
 - Supported platform: `linux/arm64` only, enforced in build. No emulation fallback.
