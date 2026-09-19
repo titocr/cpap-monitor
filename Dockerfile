@@ -14,7 +14,7 @@ ENV START_DOCKER=false \
 RUN test "${TARGETARCH}" = arm64 \
     && apt-get update \
     && apt-get upgrade -y \
-    && apt-get install -y --no-install-recommends ca-certificates curl procps libqt6sql6-sqlite \
+    && apt-get install -y --no-install-recommends ca-certificates curl procps libqt6sql6-sqlite libqt6network6 \
     && curl --fail --location --retry 3 --connect-timeout 15 --max-time 180 \
        https://www.sleepfiles.com/OSCAR/2.0.1/oscar20_2.0.1-Debian13_arm64-Qt6.deb \
        -o /tmp/oscar.deb \
@@ -23,6 +23,8 @@ RUN test "${TARGETARCH}" = arm64 \
     && test "$(dpkg-query -W -f='${Version}' oscar20)" = 2.0.1-Debian13 \
     && test "$(dpkg-query -W -f='${Architecture}' oscar20)" = arm64 \
     && test -x /usr/bin/OSCAR20 \
+    && ldd /usr/bin/OSCAR20 > /tmp/oscar-libraries.txt \
+    && ! grep -q "not found" /tmp/oscar-libraries.txt \
     && mkdir -p /sdcard \
     && rm -f /tmp/oscar.deb \
     && rm -rf /var/lib/apt/lists/*
