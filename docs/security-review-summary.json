@@ -1,0 +1,56 @@
+{
+  "createdAt": "2026-09-19T05:38:00.347851527Z",
+  "imageId": "sha256:80e2d51f0bf0e6cd9fc6e490d186249ccd67eedcf355b4e542d663e818bd9b77",
+  "occurrencesBySeverity": {
+    "LOW": 697,
+    "HIGH": 869,
+    "MEDIUM": 1544,
+    "CRITICAL": 84,
+    "UNKNOWN": 78
+  },
+  "uniqueIdsBySeverity": {
+    "CRITICAL": 32,
+    "HIGH": 306,
+    "MEDIUM": 457,
+    "LOW": 299,
+    "UNKNOWN": 44
+  },
+  "reportSha256": "d1208d5462fcaac130570ce5a19273b876af3b1e331eb9aa4829d86cfe3cfbbc",
+  "targets": [
+    {
+      "target": "/scan/image.tar (debian 12.11)",
+      "class": "os-pkgs",
+      "findings": 2757
+    },
+    {
+      "target": "Node.js",
+      "class": "lang-pkgs",
+      "findings": 55
+    },
+    {
+      "target": "usr/bin/docker",
+      "class": "lang-pkgs",
+      "findings": 47
+    },
+    {
+      "target": "usr/bin/docker-proxy",
+      "class": "lang-pkgs",
+      "findings": 63
+    },
+    {
+      "target": "usr/bin/dockerd",
+      "class": "lang-pkgs",
+      "findings": 118
+    },
+    {
+      "target": "usr/libexec/docker/cli-plugins/docker-buildx",
+      "class": "lang-pkgs",
+      "findings": 116
+    },
+    {
+      "target": "usr/libexec/docker/cli-plugins/docker-compose",
+      "class": "lang-pkgs",
+      "findings": 116
+    }
+  ]
+}

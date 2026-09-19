@@ -1,5 +1,8 @@
 # Infrastructure handoff: OSCAR GUI candidate
 
+**2026-09-19: Gate 1 failed. Do not execute this image.** See
+[security review](security-review.md) for evidence and the next authorization.
+
 ## Next action owner
 
 Infrastructure owns candidate preparation and host-side evaluation next. The

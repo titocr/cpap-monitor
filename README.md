@@ -6,7 +6,8 @@ running locally on an Apple Silicon Mac Studio with OrbStack.
 - [Image and downloader audit](docs/image-audit.md)
 - [Draft runtime contract](docs/container-runtime-contract.md)
 
-Status: OSCAR 2.0.1 ARM64 candidate build prepared. Application execution, real
+Status: candidate rejected at Gate 1 security review; do not run. See
+[security review](docs/security-review.md). OSCAR 2.0.1 ARM64 build is retained for evidence. Application execution, real
 card import, and networking tests belong to the authorized Infrastructure candidate
 stage. No card data has been downloaded and no host networking has been changed. Infrastructure
 owns Compose deployment, host storage, ports, backups, and operating procedures.

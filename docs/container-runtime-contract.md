@@ -1,5 +1,8 @@
 # OSCAR container runtime contract — draft, not accepted
 
+**2026-09-19: Gate 1 failed. Do not execute this image.** See
+[security review](security-review.md) for evidence and the next authorization.
+
 Last verified: 2026-09-19 UTC (source, registry metadata and candidate build; no application execution).
 Application repository: `/Users/titocr/code/cpap-monitor`.
 Application commit: resolve the implementation commit with `git log -1 --format=%H -- Dockerfile container/`; Infrastructure must record that full commit and build with `APP_REVISION` set to it. The handoff records the named implementation commit.
