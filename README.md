@@ -6,7 +6,9 @@ running locally on an Apple Silicon Mac Studio with OrbStack.
 - [Image and downloader audit](docs/image-audit.md)
 - [Draft runtime contract](docs/container-runtime-contract.md)
 
-Status: maintained Selkies/Debian 13 replacement built and reviewed for the
+Status: empty-data diagnostic stopped at runtime preflight. Current image
+acceptance is withdrawn; do not restart. See [findings](docs/diagnostic-20260919.md).
+Maintained Selkies/Debian 13 replacement was built and reviewed for the
 bounded empty-data diagnostic only. See [current security review](docs/networkless-security-review.md).
 Infrastructure owns containment preflight and candidate execution. The
 [previous Kasm image failed review](docs/security-review.md) and must not run.

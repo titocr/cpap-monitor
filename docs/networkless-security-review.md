@@ -1,4 +1,9 @@
-# Helper-bearing image review: empty-data diagnostic only
+# Helper-bearing image review: runtime acceptance withdrawn
+
+**Runtime preflight failed on 2026-09-19. Do not restart this image.**
+The diagnostic stopped before relay/browser access. See
+[diagnostic findings](diagnostic-20260919.md). The earlier narrow source/scan
+acceptance below is historical and is superseded by the observed runtime mismatch.
 
 Reviewed 2026-09-19 UTC. Implementation `27c2d794a42faeaa9e83033c3a06759e4a3c0afd`.
 Docker image inspect identity:
