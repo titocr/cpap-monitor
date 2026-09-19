@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+# Transport and process liveness; actual import/chart readiness needs a UI test.
+curl --fail --silent --show-error --max-time 5 http://127.0.0.1:3000/ >/dev/null
+pgrep -x OSCAR20 >/dev/null

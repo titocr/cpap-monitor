@@ -1,0 +1,9 @@
+.DS_Store
+.env
+.env.*
+*.edf
+*.EDF
+*.db
+*.sqlite*
+data/
+staging/
