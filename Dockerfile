@@ -1,21 +1,26 @@
-FROM ghcr.io/linuxserver/baseimage-kasmvnc@sha256:5ddd57bf6b120d35691ec278ff83b51dd855efeaa1c56da85142ba397e56b3da
+FROM ghcr.io/linuxserver/baseimage-selkies@sha256:3d99d34dab0520a667f03a9c2b8e7af817f6565ff3159083f732c611780f1bea
 
 ARG TARGETARCH
-ARG APP_REVISION=uncommitted
-LABEL org.opencontainers.image.title="CPAP monitor OSCAR" \
-      org.opencontainers.image.version="2.0.1" \
-      org.opencontainers.image.revision="${APP_REVISION}"
-
-ENV START_DOCKER=false
+ENV START_DOCKER=false \
+    HARDEN_DESKTOP=true \
+    RESTART_APP=false \
+    PIXELFLUX_WAYLAND=false \
+    PELORUS=false \
+    NO_GAMEPAD=true \
+    SELKIES_FILE_TRANSFERS="" \
+    SELKIES_COMMAND_ENABLED=false \
+    SELKIES_UI_SIDEBAR_SHOW_FILES=false \
+    SELKIES_UI_SIDEBAR_SHOW_APPS=false
 RUN test "${TARGETARCH}" = arm64 \
     && apt-get update \
+    && apt-get upgrade -y \
     && apt-get install -y --no-install-recommends ca-certificates curl procps libqt6sql6-sqlite \
     && curl --fail --location --retry 3 --connect-timeout 15 --max-time 180 \
-       https://www.sleepfiles.com/OSCAR/2.0.1/oscar20_2.0.1-Debian12_arm64-Qt6.deb \
+       https://www.sleepfiles.com/OSCAR/2.0.1/oscar20_2.0.1-Debian13_arm64-Qt6.deb \
        -o /tmp/oscar.deb \
-    && echo '479c229f85df0bfe0ca9faa470695b029a3e8fe6c8c856f01e5e148fa381e332  /tmp/oscar.deb' | sha256sum -c - \
+    && echo 'a19967d464dfb4ba46de5a283345be5bff1b5f6667c2f2412db088e857a7d564  /tmp/oscar.deb' | sha256sum -c - \
     && apt-get install -y --no-install-recommends /tmp/oscar.deb \
-    && test "$(dpkg-query -W -f='${Version}' oscar20)" = 2.0.1-Debian12 \
+    && test "$(dpkg-query -W -f='${Version}' oscar20)" = 2.0.1-Debian13 \
     && test "$(dpkg-query -W -f='${Architecture}' oscar20)" = arm64 \
     && test -x /usr/bin/OSCAR20 \
     && mkdir -p /sdcard \
@@ -27,3 +32,12 @@ COPY container/menu.xml /defaults/menu.xml
 COPY --chmod=755 container/healthcheck /usr/local/bin/cpap-healthcheck
 HEALTHCHECK --interval=30s --timeout=10s --start-period=90s --retries=3 CMD ["/usr/local/bin/cpap-healthcheck"]
 EXPOSE 3000
+
+ENV SELKIES_AUDIO_ENABLED=false \
+    SELKIES_MICROPHONE_ENABLED=false \
+    SELKIES_GAMEPAD_ENABLED=false
+
+ARG APP_REVISION=uncommitted
+LABEL org.opencontainers.image.title="CPAP monitor OSCAR" \
+      org.opencontainers.image.version="2.0.1" \
+      org.opencontainers.image.revision="${APP_REVISION}"

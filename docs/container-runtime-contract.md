@@ -1,7 +1,8 @@
 # OSCAR container runtime contract — draft, not accepted
 
-**2026-09-19: Gate 1 failed. Do not execute this image.** See
-[security review](security-review.md) for evidence and the next authorization.
+**2026-09-19: Selkies replacement under security review; not accepted for execution.**
+The [previous Kasm review](security-review.md) remains a historical rejection, not
+a review of this replacement.
 
 Last verified: 2026-09-19 UTC (source, registry metadata and candidate build; no application execution).
 Application repository: `/Users/titocr/code/cpap-monitor`.
@@ -13,19 +14,20 @@ commit and candidate evidence before accepting it. See [audit](image-audit.md).
 
 ## Image
 
-- Build: `docker build --platform linux/arm64 --build-arg APP_REVISION="$(git rev-parse HEAD)" --tag cpap-monitor/oscar:2.0.1-candidate .`
+- Build: `docker build --platform linux/arm64 --build-arg APP_REVISION="$(git rev-parse HEAD)" --tag cpap-monitor/oscar:2.0.1-selkies-review .`
 - Dockerfile: repository `Dockerfile`; context: repository root with allowlist in
   `.dockerignore`. No patient files or host configuration are included.
 - Supported platform: `linux/arm64` only, enforced in build. No emulation fallback.
-- Base: `ghcr.io/linuxserver/baseimage-kasmvnc@sha256:5ddd57bf6b120d35691ec278ff83b51dd855efeaa1c56da85142ba397e56b3da`.
-- Base source revision: `0b648f0f5a0c74ae161cd109203856ad416c7a8f`.
-- Base version `876361b9-ls121`, July 2025. This is the available Debian Bookworm
-  tag, not a claim of current security maintenance. Infrastructure must review
-  base-age/security suitability before acceptance. System packages installed by
-  apt are not snapshot-pinned; preserve the actual built image and package inventory.
-- OSCAR: official `oscar20_2.0.1-Debian12_arm64-Qt6.deb`, SHA256
-  `479c229f85df0bfe0ca9faa470695b029a3e8fe6c8c856f01e5e148fa381e332`.
-  Build asserts package version `2.0.1-Debian12`, ARM64 and `/usr/bin/OSCAR20`.
+- Base: `ghcr.io/linuxserver/baseimage-selkies@sha256:3d99d34dab0520a667f03a9c2b8e7af817f6565ff3159083f732c611780f1bea`.
+- Base source revision: `0bd500a32b29e0b234361ce0977b97fea54e7c83`.
+- Base version `2c60087f-ls134`, built 2026-09-12, Debian Trixie. Upstream
+  actively develops Selkies as the Kasm replacement. Build applies Debian package
+  upgrades before installing OSCAR. Apt inputs are not snapshot-pinned; retain
+  the final image, package inventory and scan. A recent date alone is not security
+  acceptance; scan bundled Python/Go/native components as well as Debian packages.
+- OSCAR: official `oscar20_2.0.1-Debian13_arm64-Qt6.deb`, SHA256
+  `a19967d464dfb4ba46de5a283345be5bff1b5f6667c2f2412db088e857a7d564`.
+  Build asserts package version `2.0.1-Debian13`, ARM64 and `/usr/bin/OSCAR20`.
 - Final image identity: local tag above; capture image ID after build and registry
   digest if published. Do not substitute the audited community image.
 - Runtime: inherited root initialization, GUI under `abc` according to pinned
@@ -36,11 +38,14 @@ commit and candidate evidence before accepting it. See [audit](image-audit.md).
 ## Process and network
 
 - Startup: inherited `/init`; desktop autostart invokes `OSCAR20`.
-- Expected browser endpoint: HTTP container port 3000; verify at runtime.
-  Inherited port 3001 exists but must not be published. Pinned base source also
-  binds its unauthenticated Kasm transport on 6901 inside the container. Infrastructure
-  must test direct container-IP/OrbStack access as well as host published ports;
-  publishing only 3000 is not proof that other paths are inaccessible.
+- Browser endpoint: HTTP container port 3000. Selkies requires a browser secure
+  context for WebCodecs: loopback HTTP may qualify, but actual browser rendering
+  must be tested. Inherited HTTPS 3001 remains unpublished under the existing plan.
+- Pinned source runs Selkies with `--addr=localhost --mode=websockets`; data
+  backend defaults to 8082. Xvfb uses `-nolisten tcp`. Secure-mode control plane
+  defaults to 8083 but is not enabled. No Kasm 6901 backend exists in this image.
+  Runtime listener inventory still required. Nginx listens on 3000/3001 inside
+  the container; direct OrbStack address/domain access remains an acceptance risk.
 - Health: HTTP success alone proves desktop transport, not OSCAR readiness.
   Image check `/usr/local/bin/cpap-healthcheck` requires HTTP success and an exact
   `OSCAR20` process. It is a liveness check, not proof that a modal is dismissed
@@ -56,7 +61,15 @@ commit and candidate evidence before accepting it. See [audit](image-audit.md).
 | TZ | proposed | no | Display/schedule timezone | Infrastructure chooses |
 | PUID / PGID | pending validation | no | GUI file ownership | No assumed host UID |
 | CRON_HOUR / CRON_MIN | no | no | Not used in this image | Unset |
-| START_DOCKER | yes | no | Disable inherited nested Docker | false, set in image |
+| START_DOCKER | yes | no | Disable inherited nested Docker | false |
+| HARDEN_DESKTOP | yes | no | Disable sudo, terminals, open tools | true |
+| RESTART_APP | yes | no | Avoid app auto-restart after deliberate close | false |
+| PIXELFLUX_WAYLAND / PELORUS | yes | no | Use X11, disable agent control layer | false |
+| SELKIES_COMMAND_ENABLED | yes | no | Disable browser command execution | false |
+| SELKIES_FILE_TRANSFERS | yes | no | Disable browser file transfer | empty |
+| SELKIES_UI_SIDEBAR_SHOW_FILES / SHOW_APPS | yes | no | Hide unused UI features | false |
+| SELKIES_AUDIO_ENABLED / MICROPHONE_ENABLED / GAMEPAD_ENABLED | yes | no | Disable unused forwarding features | false |
+| NO_GAMEPAD | yes | no | Disable gamepad interposer injection | true |
 
 The loopback-only candidate assumes no browser password. Do not enable inherited
 `PASSWORD` without adapting and retesting the HTTP health probe.
@@ -112,7 +125,7 @@ should be private; exact container ownership remains an acceptance prerequisite.
 ## Candidate verification
 
 1. Record the named implementation commit, built image ID, package inventory and
-   base-age/security review. Package checksum/version and base digest are above.
+   replacement security review. Package checksum/version and base digest are above.
 2. Obtain candidate authorization; Infrastructure rechecks free loopback port,
    separate storage, exposure and existing service baseline, then starts it.
 3. Confirm native ARM64 execution, package version and About dialog, browser
@@ -147,7 +160,7 @@ should be private; exact container ownership remains an acceptance prerequisite.
 
 ## Acceptance blockers
 
-GUI candidate: base-age/security review; effective user and durable-path validation;
+GUI candidate: replacement security review; effective user and durable-path validation;
 health check behavior; real import; shutdown/restart/restore tests; resource
 measurements; exposure evidence; Infrastructure backup and rollback runbook.
 Wireless stage additionally needs a downloader implementation and separately

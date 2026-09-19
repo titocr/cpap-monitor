@@ -6,20 +6,18 @@ running locally on an Apple Silicon Mac Studio with OrbStack.
 - [Image and downloader audit](docs/image-audit.md)
 - [Draft runtime contract](docs/container-runtime-contract.md)
 
-Status: candidate rejected at Gate 1 security review; do not run. See
-[security review](docs/security-review.md). OSCAR 2.0.1 ARM64 build is retained for evidence. Application execution, real
-card import, and networking tests belong to the authorized Infrastructure candidate
-stage. No card data has been downloaded and no host networking has been changed. Infrastructure
-owns Compose deployment, host storage, ports, backups, and operating procedures.
+Status: maintained Selkies/Debian 13 replacement under security review. The
+[previous Kasm image failed review](docs/security-review.md) and must not run.
+The replacement retains OSCAR 2.0.1, uses its official checksum-verified ARM64
+package, and disables unused desktop privileges/features. No downloader is
+included. No real card data or Wi-Fi changes are authorized.
 
-The candidate uses an official checksum-verified OSCAR package and a digest-pinned
-GUI base. It contains no ez Share downloader. A first import uses a manually
-supplied card copy; wireless downloading is a separate application work item.
+Infrastructure owns Compose deployment, host storage, ports and backup procedures.
 
 Build (does not launch the application):
 
 ```sh
-docker build --platform linux/arm64 --build-arg APP_REVISION="$(git rev-parse HEAD)" --tag cpap-monitor/oscar:2.0.1-candidate .
+docker build --platform linux/arm64 --build-arg APP_REVISION="$(git rev-parse HEAD)" --tag cpap-monitor/oscar:2.0.1-selkies-review .
 ```
 
 Only `container/` and the Dockerfile enter the build context. Infrastructure owns
