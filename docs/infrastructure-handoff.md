@@ -50,3 +50,12 @@ approve one revised network-none/temporary host-relay empty-data diagnostic.
 Infrastructure executes only after that approval and preserves all exclusions above.
 Live behavior, containment, Compose CLI validation and runtime identity remain
 unverified until the authorized preflight/diagnostic; no service has been started.
+
+## Revised execution authorized
+
+The user explicitly approved the reviewed 15-minute network-none/temporary
+127.0.0.1:8089 relay empty-data diagnostic. Approval was relayed directly to
+Infrastructure task `01a0b811-eb59-7053-bf90-6f0a4a24fdc6`. This supersedes the
+pending approval status above. Infrastructure owns execution and complete cleanup;
+application task coordinates and reviews evidence. All exclusions persist.
+Execution results are pending; authorization is not a claim of successful isolation.
