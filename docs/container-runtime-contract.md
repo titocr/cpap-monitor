@@ -1,6 +1,8 @@
 # OSCAR container runtime contract — draft, not accepted
 
-**2026-09-19: Selkies replacement under security review; not accepted for execution.**
+**2026-09-19: Gate 1 permits only the bounded empty-data diagnostic.**
+See [Selkies review](selkies-security-review.md). Infrastructure must review the
+replacement and complete its containment preflight before launch.
 The [previous Kasm review](security-review.md) remains a historical rejection, not
 a review of this replacement.
 

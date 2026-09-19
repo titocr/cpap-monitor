@@ -6,7 +6,9 @@ running locally on an Apple Silicon Mac Studio with OrbStack.
 - [Image and downloader audit](docs/image-audit.md)
 - [Draft runtime contract](docs/container-runtime-contract.md)
 
-Status: maintained Selkies/Debian 13 replacement under security review. The
+Status: maintained Selkies/Debian 13 replacement built and reviewed for the
+bounded empty-data diagnostic only. See [current security review](docs/selkies-security-review.md).
+Infrastructure owns containment preflight and candidate execution. The
 [previous Kasm image failed review](docs/security-review.md) and must not run.
 The replacement retains OSCAR 2.0.1, uses its official checksum-verified ARM64
 package, and disables unused desktop privileges/features. No downloader is

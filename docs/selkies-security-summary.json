@@ -1,0 +1,76 @@
+{
+  "implementation": "b55951c332bf95c90d79afa0169ba9f931832bde",
+  "imageId": "sha256:8a0036e1a75f1d7c938c53293fd26cb913bcbe5792dee808a94ca7690030885c",
+  "createdAt": "2026-09-19T05:45:32.780203598Z",
+  "counts": {
+    "LOW": 1103,
+    "HIGH": 295,
+    "MEDIUM": 1289,
+    "UNKNOWN": 498,
+    "CRITICAL": 7
+  },
+  "uniqueIds": {
+    "CRITICAL": 7,
+    "HIGH": 183,
+    "MEDIUM": 1052,
+    "LOW": 387,
+    "UNKNOWN": 478
+  },
+  "reportSha256": "f0c2df5769a3f05e3033f6c6b95b7ff759d96fe1cd926da41f678632748179c0",
+  "targets": [
+    {
+      "target": "/scan/image.tar (debian 13.7)",
+      "class": "os-pkgs",
+      "counts": {
+        "LOW": 1101,
+        "HIGH": 292,
+        "MEDIUM": 1278,
+        "UNKNOWN": 495,
+        "CRITICAL": 7
+      }
+    },
+    {
+      "target": "Python",
+      "class": "lang-pkgs",
+      "counts": {
+        "MEDIUM": 5,
+        "LOW": 1
+      }
+    },
+    {
+      "target": "usr/bin/docker",
+      "class": "lang-pkgs",
+      "counts": {}
+    },
+    {
+      "target": "usr/bin/docker-proxy",
+      "class": "lang-pkgs",
+      "counts": {}
+    },
+    {
+      "target": "usr/bin/dockerd",
+      "class": "lang-pkgs",
+      "counts": {
+        "LOW": 1,
+        "UNKNOWN": 1
+      }
+    },
+    {
+      "target": "usr/libexec/docker/cli-plugins/docker-buildx",
+      "class": "lang-pkgs",
+      "counts": {
+        "MEDIUM": 5,
+        "HIGH": 3,
+        "UNKNOWN": 1
+      }
+    },
+    {
+      "target": "usr/libexec/docker/cli-plugins/docker-compose",
+      "class": "lang-pkgs",
+      "counts": {
+        "MEDIUM": 1,
+        "UNKNOWN": 1
+      }
+    }
+  ]
+}
