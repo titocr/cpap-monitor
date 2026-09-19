@@ -22,8 +22,9 @@ docker build --platform linux/arm64 --build-arg APP_REVISION="$(git rev-parse HE
 ## Scope and follow-up
 
 This is a private-host evaluation. Disposable test profiles are permitted and live
-in the isolated candidate config directory. Real card import and ez Share Wi-Fi
-collection are not set up yet. No host Wi-Fi or global network changes were made.
+in the isolated candidate config directory. Real card import is working in the AirSense11 profile; the config and card folders
+now contain real health data. See [storage/import record](docs/standard-runtime.md).
+ez Share Wi-Fi collection is not set up yet. No host Wi-Fi or global network changes were made.
 
 Known desktop-base findings are recorded in [diagnostic findings](docs/diagnostic-20260919.md).
 File-transfer and optional desktop-feature flags do not reliably enforce the

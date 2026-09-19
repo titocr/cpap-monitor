@@ -1,3 +1,22 @@
+# Real-data status update — 2026-09-19
+
+The user authorized copying the inserted SD card and importing it into OSCAR.
+**The standard config and card directories now contain real health data and must
+not be treated as disposable or reset wholesale.** Only Disposable-Test is test data.
+
+Full CPAP card backup: `/Users/titocr/container-data/cpap-monitor-card-backups/20260919T101502/card`.
+Adjacent `manifest.json` records file sizes and SHA256. Verified 1,796 files,
+310,245,044 bytes against source and existing read-only import mirror. Only macOS
+indexing/trash metadata was excluded. No application writes to the source card;
+card safely ejected after verified copy.
+
+Separate real OSCAR profile AirSense11 (normalized airsense11) created and imported
+from /sdcard. Interactive Daily charts verified. No clinical interpretation or
+therapy settings changes performed. Original full backup retained outside Git.
+Infrastructure notified that current runtime storage is no longer disposable.
+
+---
+
 # Working standard OSCAR container
 
 Verified 2026-09-19 UTC. User selected a straightforward private Mac Studio setup
@@ -39,9 +58,8 @@ OSCAR's default placeholder values are test-only. No real CPAP sessions imported
 
 To remove just the test profile, use OSCAR's Profile tab, select it and choose
 Destroy Profile. Prefer the app's removal operation rather than deleting a profile
-folder alone because metadata also lives in SQLite. For a complete reset before
-real use, Infrastructure can stop the container and move aside the entire isolated
-candidate config, preserving a reversible copy; do not delete shared data manually.
+folder alone because metadata also lives in SQLite. Do not reset or delete the full config: it now contains the real profile too.
+Do not delete shared SQLite data manually.
 
 Known base feature/configuration quirks and unresolved scanner findings remain
 follow-up items. No Wi-Fi/global networking changes or ez Share downloader yet.
