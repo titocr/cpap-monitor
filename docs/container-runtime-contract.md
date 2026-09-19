@@ -1,3 +1,22 @@
+# Current operating model
+
+User explicitly selected a straightforward private-host container setup, superseding
+strict network-none/relay requirements below. Standard bridge networking, loopback
+host port8089, built-in browser password, private candidate config and empty read-only
+card mapping. Infrastructure owns `compose.cpap-monitor.yaml` and
+`docs/projects/cpap-monitor-runtime.md`. No custom relay. Disposable test profiles
+are authorized; real card data/Wi-Fi work remain separate.
+
+Image implementation `874d22b7e0819a3cd728915371b28a3f76eaf052`, image
+`sha256:dbe5b3609e48f04c255c2f7692e53c79564aacab49f429a8d4472f075ee06fb7`.
+Adds required libqt6network6, checks missing shared libraries at build, logs app
+startup to /config/oscar-startup.log. Health accepts HTTP200 or auth401 plus OSCAR20.
+Known base feature/bind quirks are recorded for follow-up, not asserted disabled.
+
+---
+
+## Historical draft (superseded where different above)
+
 # OSCAR container runtime contract — draft, not accepted
 
 **2026-09-19: Gate 1 permits only the bounded empty-data diagnostic.**

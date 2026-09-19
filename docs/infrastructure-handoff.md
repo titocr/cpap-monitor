@@ -59,3 +59,11 @@ Infrastructure task `01a0b811-eb59-7053-bf90-6f0a4a24fdc6`. This supersedes the
 pending approval status above. Infrastructure owns execution and complete cleanup;
 application task coordinates and reviews evidence. All exclusions persist.
 Execution results are pending; authorization is not a claim of successful isolation.
+
+## Current handoff: standard container working
+
+User superseded the strict network-none design with ordinary private-host operation.
+Working image, browser/profile evidence, known limitations and test-data cleanup:
+[standard-runtime.md](standard-runtime.md). Candidate remains running; custom relay
+retired. Infrastructure owns normal operations. Next functional stage is card import
+and ez Share collection; no real card data or Wi-Fi change performed yet.

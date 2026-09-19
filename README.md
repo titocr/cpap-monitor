@@ -1,40 +1,36 @@
-# CPAP monitor
+# OSCAR on the Mac Studio
 
-Application-side evaluation of OSCAR and ez Share for a ResMed AirSense 11,
-running locally on an Apple Silicon Mac Studio with OrbStack.
+OSCAR 2.0.1 runs in a standard ARM64 Linux desktop container under OrbStack.
+Open **http://127.0.0.1:8089/** in Chrome. Infrastructure manages the Compose
+service, private storage and browser password. No custom relay is used.
 
-- [Image and downloader audit](docs/image-audit.md)
-- [Draft runtime contract](docs/container-runtime-contract.md)
+Current setup and operating commands:
+`/Users/titocr/code/infrastructure/docs/projects/cpap-monitor-runtime.md`.
+Browser username is `oscar`; the generated password is in the private file
+`/Users/titocr/container-data/cpap-monitor-candidate/standard-20260919/browser.env`.
+Do not commit or share that file.
 
-Status: empty-data diagnostic stopped at runtime preflight. Current image
-acceptance is withdrawn; do not restart. See [findings](docs/diagnostic-20260919.md).
-Maintained Selkies/Debian 13 replacement was built and reviewed for the
-bounded empty-data diagnostic only. See [current security review](docs/networkless-security-review.md).
-Infrastructure owns containment preflight and candidate execution. The
-[previous Kasm image failed review](docs/security-review.md) and must not run.
-The replacement retains OSCAR 2.0.1, uses its official checksum-verified ARM64
-package, and disables unused desktop privileges/features. No downloader is
-included. No real card data or Wi-Fi changes are authorized.
-
-Infrastructure owns Compose deployment, host storage, ports and backup procedures.
-
-Build (does not launch the application):
+The app image uses a pinned LinuxServer Selkies/Debian13 base and the official
+checksum-verified OSCAR ARM64 package. We explicitly install its missing Qt
+network runtime and check linked libraries during build. Application startup
+output is retained under `/config/oscar-startup.log`.
 
 ```sh
-docker build --platform linux/arm64 --build-arg APP_REVISION="$(git rev-parse HEAD)" --tag cpap-monitor/oscar:2.0.1-networkless-review .
+docker build --platform linux/arm64 --build-arg APP_REVISION="$(git rev-parse HEAD)" --tag cpap-monitor/oscar:2.0.1-standard .
 ```
 
-Only `container/` and the Dockerfile enter the build context. Infrastructure owns
-all Compose files and host mappings. See [handoff](docs/infrastructure-handoff.md)
-for the next action and candidate authorization boundary.
+## Scope and follow-up
 
-The bridge-network diagnostic is blocked by unverified OrbStack proxy isolation.
-The [reviewed replacement design](docs/networkless-candidate-design.md) uses a
-network-none container and a temporary host loopback relay. Application helper
-is implemented; Infrastructure implements the relay. No revised execution yet.
+This is a private-host evaluation. Disposable test profiles are permitted and live
+in the isolated candidate config directory. Real card import and ez Share Wi-Fi
+collection are not set up yet. No host Wi-Fi or global network changes were made.
 
-Synthetic helper tests (no network or Docker access):
+Known desktop-base findings are recorded in [diagnostic findings](docs/diagnostic-20260919.md).
+File-transfer and optional desktop-feature flags do not reliably enforce the
+previous strict restrictions. Use the authenticated desktop as a trusted local
+application; these are follow-up items, not a reason to maintain a custom relay.
+The package scan has unresolved findings; this is not a claim of a vulnerability-free
+image or public-service suitability.
 
-```sh
-python3 -m unittest discover -s tests -v
-```
+The old network-none relay design and its implementation/tests are retained as
+historical evaluation artifacts. They are not used or copied into the standard image.
