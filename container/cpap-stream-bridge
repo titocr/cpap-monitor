@@ -1,0 +1,194 @@
+#!/usr/bin/python3 -I
+"""Fixed diagnostic transport; invoke with /usr/bin/python3 -I and no arguments."""
+
+import os
+import select
+import socket
+import sys
+import time
+
+ADDRESS = ("127.0.0.1", 3000)
+BUFFER_LIMIT = 64 * 1024
+CONNECT_TIMEOUT = 10.0
+DRAIN_TIMEOUT = 10.0
+LIFETIME = 16 * 60.0
+
+
+class Deadline(Exception):
+    pass
+
+
+class Truncated(Exception):
+    pass
+
+
+class PipeIO:
+    """Nonblocking POSIX pipes and one already-connected TCP socket."""
+
+    def __init__(self, peer):
+        self.peer = peer
+        self.fds = {"stdin": 0, "stdout": 1, "peer": peer.fileno()}
+        self.previous = {}
+
+    def __enter__(self):
+        try:
+            for fd in (0, 1):
+                self.previous[fd] = os.get_blocking(fd)
+                os.set_blocking(fd, False)
+            self.peer.setblocking(False)
+            return self
+        except BaseException:
+            self.__exit__(None, None, None)
+            raise
+
+    def __exit__(self, *_):
+        for fd, was_blocking in self.previous.items():
+            try:
+                os.set_blocking(fd, was_blocking)
+            except OSError:
+                pass
+
+    def wait(self, readers, writers, timeout):
+        r, w, _ = select.select(
+            [self.fds[key] for key in readers],
+            [self.fds[key] for key in writers], [], timeout
+        )
+        return ({key for key in readers if self.fds[key] in r},
+                {key for key in writers if self.fds[key] in w})
+
+    def read_stdin(self, size):
+        return os.read(0, size)
+
+    def write_stdout(self, data):
+        return os.write(1, data)
+
+    def recv(self, size):
+        return self.peer.recv(size)
+
+    def send(self, data):
+        return self.peer.send(data)
+
+    def shutdown_write(self):
+        self.peer.shutdown(socket.SHUT_WR)
+
+
+def pump(io, started, clock=time.monotonic):
+    """Bounded binary pump; io/clock injection allows tests without live sockets."""
+    outbound = bytearray()
+    inbound = bytearray()
+    input_open = True
+    peer_open = True
+    half_closed = False
+    drain_until = None
+    expires = started + LIFETIME
+
+    while True:
+        # Backend EOF terminates this exchange once its last response bytes drain.
+        if not peer_open and not inbound:
+            if outbound:
+                raise Truncated("unsent input")
+            return
+
+        now = clock()
+        deadline = min(expires, drain_until) if drain_until is not None else expires
+        if now >= deadline:
+            raise Deadline()
+
+        if not input_open and not outbound and not half_closed:
+            io.shutdown_write()
+            half_closed = True
+
+        readers = set()
+        writers = set()
+        if input_open and peer_open and len(outbound) < BUFFER_LIMIT:
+            readers.add("stdin")
+        if peer_open and len(inbound) < BUFFER_LIMIT:
+            readers.add("peer")
+        if outbound:
+            writers.add("peer")
+        if inbound:
+            writers.add("stdout")
+
+        try:
+            ready_read, ready_write = io.wait(readers, writers, deadline - now)
+        except InterruptedError:
+            continue
+
+        # Drain before reading again; never allow either buffer beyond 64 KiB.
+        for key in ("peer", "stdout"):
+            if key not in ready_write:
+                continue
+            buf = outbound if key == "peer" else inbound
+            try:
+                count = io.send(buf) if key == "peer" else io.write_stdout(buf)
+            except (BlockingIOError, InterruptedError):
+                continue
+            if count <= 0 or count > len(buf):
+                raise OSError("invalid write")
+            del buf[:count]
+
+        for key in ("stdin", "peer"):
+            if key not in ready_read:
+                continue
+            buf = outbound if key == "stdin" else inbound
+            try:
+                remaining = BUFFER_LIMIT - len(buf)
+                data = io.read_stdin(remaining) if key == "stdin" else io.recv(remaining)
+            except (BlockingIOError, InterruptedError):
+                continue
+            if data:
+                if len(data) > remaining:
+                    raise OSError("invalid read")
+                buf.extend(data)
+            elif key == "stdin":
+                input_open = False
+                drain_until = clock() + DRAIN_TIMEOUT
+            else:
+                peer_open = False
+
+
+def connect_peer():
+    # No DNS lookup, caller-provided target, environment override or IPv6 fallback.
+    peer = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    try:
+        peer.settimeout(CONNECT_TIMEOUT)
+        peer.connect(ADDRESS)
+        return peer
+    except BaseException:
+        peer.close()
+        raise
+
+
+def diagnostic(message):
+    try:
+        os.write(2, message)
+    except OSError:
+        pass
+
+
+def main():
+    if len(sys.argv) != 1:
+        return 2
+    started = time.monotonic()
+    try:
+        peer = connect_peer()
+    except OSError:
+        diagnostic(b"cpap-stream-bridge: connection failed\n")
+        return 3
+    try:
+        with peer, PipeIO(peer) as io:
+            pump(io, started)
+        return 0
+    except Deadline:
+        diagnostic(b"cpap-stream-bridge: deadline reached\n")
+        return 4
+    except Truncated:
+        diagnostic(b"cpap-stream-bridge: incomplete transfer\n")
+        return 6
+    except (OSError, ValueError):
+        diagnostic(b"cpap-stream-bridge: transport failed\n")
+        return 5
+
+
+if __name__ == "__main__":
+    sys.exit(main())

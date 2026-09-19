@@ -1,8 +1,10 @@
 # Proposed networkless empty-data diagnostic
 
-Status: design only; not implemented or authorized for execution under the old
-bridge-network plan. No candidate has run. Infrastructure must review this design
-and the user must approve the changed execution scope before launch.
+Status: Infrastructure reviewed the design for implementation and synthetic tests.
+Application helper is implemented; host relay is Infrastructure-owned. Neither
+relay nor candidate is authorized for execution under the old bridge-network plan.
+No candidate has run. Obtain changed-scope approval only after both implementations
+and their tests are concrete and reviewed.
 
 ## Problem and proposed path
 
@@ -19,13 +21,13 @@ Proposed path:
   Docker documents that [none supplies only loopback](https://docs.docker.com/engine/network/drivers/none/).
   The candidate cannot obtain a routable container address under that contract;
   confirm actual OrbStack behavior before using the UI.
-- Keep the exact reviewed OSCAR image and fresh private `/config`/empty read-only
+- Keep the exact newly scanned helper-bearing OSCAR image and fresh private `/config`/empty read-only
   `/sdcard` mappings, no-new-privileges, 2 CPUs/2 GiB/256 MiB shm, bounded logs,
   manual startup, and no host socket/device mounts.
 - Infrastructure owns a small manually started macOS HTTP/WebSocket relay, bound
   exclusively to IPv4 `127.0.0.1:8089`. It is a new host process, not a published
   container port or global networking change. No login daemon or schedule.
-- Each proxied connection uses a fixed `docker exec -i --user abc CONTAINER_ID`
+- Each HTTP request (or upgraded WebSocket) uses a fixed `docker exec -i --user abc CONTAINER_ID`
   command to run a small fixed full-duplex bridge to container loopback port 3000.
   No TTY, shell expansion, caller-selected command/target/port, or host Docker
   socket passed into the container. [Docker exec](https://docs.docker.com/reference/cli/docker/container/exec/)
@@ -46,9 +48,9 @@ not a hand-written permissive HTTP parser. Application owns the fixed container
 byte-stream helper; Infrastructure owns host relay/lifecycle and Compose.
 
 1. Resolve and verify the full candidate container ID, implementation revision,
-   image ID, `NetworkMode=none`, empty network endpoints and exact mounts before
-   binding the host port. Refuse mutable name retargeting; never follow a new
-   container automatically after restart/recreation.
+   image ID, `NetworkMode=none`, no routable network endpoints (a named `none` entry is allowed) and exact mounts before
+   binding the host port. Refuse mutable name retargeting; capture StartedAt/restart count and monitor lifecycle events. Stop on restart,
+   recreation, identity drift or monitor failure. Revalidate before each exec.
 2. Fixed absolute Docker executable and existing runtime executable, minimal
    environment, no shell invocation. Browser bytes cannot affect exec arguments.
 3. Validate Host on every HTTP request and WebSocket upgrade: only
@@ -57,7 +59,11 @@ byte-stream helper; Infrastructure owns host relay/lifecycle and Compose.
 4. Require allowed same-origin Origin for WebSocket upgrades; reject cross-site
    origins and cross-site Fetch Metadata on HTTP. Handle direct browser navigation
    with no Origin without permitting DNS rebinding. No permissive CORS headers.
-5. Relay HTTP and upgraded WebSocket bytes with backpressure and correct close/
+5. Parse and reconstruct every HTTP request and response using maintained server
+   and client parsers; never tunnel unchecked keep-alive requests. Strip forwarded
+   and hop-by-hop headers, reject ambiguous framing, disable pooling. Upgrade only
+   after valid upstream 101; forward upgrade head bytes exactly once.
+   Relay HTTP and upgraded WebSocket bytes with backpressure and correct close/
    half-close behavior. Do not merge helper stderr into response bytes. Pass the
    fixed trusted origin/host correctly to Nginx without accepting forwarding
    headers from the browser as authentication.
@@ -65,7 +71,10 @@ byte-stream helper; Infrastructure owns host relay/lifecycle and Compose.
    limit: 16 active backend connections, 16 KiB headers, 10-second startup/connect
    timeout; idle policy must preserve desktop WebSocket while bounding abandoned
    processes. Reject excess connections rather than spawning without limit.
-7. SIGTERM/Ctrl-C closes listener and terminates/reaps all child processes. Detect
+7. SIGTERM/Ctrl-C closes listener and terminates/reaps all child processes. Killing
+   Docker CLI alone does not prove the in-container helper exited: close stdin,
+   bound drain/escalation, verify helper exit, and stop the dedicated candidate if
+   cleanup cannot be established. Detect
    candidate exit/restart and stop the relay. No respawn loop, system installation,
    shared credentials, request-body or medical-data logging.
 
@@ -107,3 +116,27 @@ Tradeoff: adds a small host process and exec transport overhead. It avoids
 depending on undocumented proxy-disable settings and avoids a networked sidecar
 that would itself have a direct OrbStack ingress address. If this is unacceptable,
 return the concern rather than silently weakening isolation.
+
+## Implemented application helper
+
+Invocation: `/usr/bin/python3 -I /usr/local/bin/cpap-stream-bridge`, no arguments,
+no shell/TTY, as verified `abc` UID/GID, cwd `/`. Root-owned image file mode 0555,
+outside `/config`. Only destination is numeric IPv4 `127.0.0.1:3000`. No environment
+or stdin bytes select a command, path or destination. Python isolated mode avoids
+user-site/PYTHONPATH imports. stdin/stdout carry binary bytes; stderr only fixed
+short diagnostics. Two buffers are each bounded to 64 KiB.
+
+Connect timeout 10 seconds; lifetime 960 seconds including connect. stdin EOF
+starts a 10-second drain deadline: send queued bytes, SHUT_WR, flush response.
+Backend EOF flushes queued response then exits; unsent queued input is failure.
+Exit codes: 0 complete, 2 invalid arguments, 3 connection failure, 4 deadline,
+5 transport failure, 6 incomplete transfer. No daemonization or subprocesses.
+
+`python3 -m unittest discover -s tests -v`: 19 pure in-memory tests pass, including
+binary/partial writes, buffer bounds, half-close, errors, cleanup, fixed address,
+and deadlines. No live socket, listener or Docker exec is used by these tests.
+
+Host limits agreed with Infrastructure: 32 front sockets, 16 backend execs,
+16 KiB headers, 1 MiB HTTP body, 10-second header/connect, 30-second HTTP request,
+15-minute relay lifetime, 5-second child shutdown drain. Execution still requires
+the Infrastructure relay tests and a fresh scan of the exact helper-bearing image.

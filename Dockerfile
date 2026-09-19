@@ -30,6 +30,7 @@ RUN test "${TARGETARCH}" = arm64 \
 COPY container/autostart /defaults/autostart
 COPY container/menu.xml /defaults/menu.xml
 COPY --chmod=755 container/healthcheck /usr/local/bin/cpap-healthcheck
+COPY --chmod=555 container/cpap-stream-bridge /usr/local/bin/cpap-stream-bridge
 HEALTHCHECK --interval=30s --timeout=10s --start-period=90s --retries=3 CMD ["/usr/local/bin/cpap-healthcheck"]
 EXPOSE 3000
 

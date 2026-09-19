@@ -40,6 +40,9 @@ commit and candidate evidence before accepting it. See [audit](image-audit.md).
 ## Process and network
 
 - Startup: inherited `/init`; desktop autostart invokes `OSCAR20`.
+- Candidate network: `network_mode: none`, no ports or routable endpoints.
+  Temporary Infrastructure relay binds host IPv4 `127.0.0.1:8089`, invoking the
+  fixed helper through Docker exec. See [design and helper protocol](networkless-candidate-design.md).
 - Browser endpoint: HTTP container port 3000. Selkies requires a browser secure
   context for WebCodecs: loopback HTTP may qualify, but actual browser rendering
   must be tested. Inherited HTTPS 3001 remains unpublished under the existing plan.
@@ -47,7 +50,7 @@ commit and candidate evidence before accepting it. See [audit](image-audit.md).
   backend defaults to 8082. Xvfb uses `-nolisten tcp`. Secure-mode control plane
   defaults to 8083 but is not enabled. No Kasm 6901 backend exists in this image.
   Runtime listener inventory still required. Nginx listens on 3000/3001 inside
-  the container; direct OrbStack address/domain access remains an acceptance risk.
+  the container; network-none isolation and absence of OrbStack ingress require live verification.
 - Health: HTTP success alone proves desktop transport, not OSCAR readiness.
   Image check `/usr/local/bin/cpap-healthcheck` requires HTTP success and an exact
   `OSCAR20` process. It is a liveness check, not proof that a modal is dismissed
@@ -128,11 +131,12 @@ should be private; exact container ownership remains an acceptance prerequisite.
 
 1. Record the named implementation commit, built image ID, package inventory and
    replacement security review. Package checksum/version and base digest are above.
-2. Obtain candidate authorization; Infrastructure rechecks free loopback port,
+2. Complete both helper/relay synthetic tests and exact-image scan. Obtain revised
+   network-none/host-relay execution authorization; Infrastructure rechecks free loopback port,
    separate storage, exposure and existing service baseline, then starts it.
 3. Confirm native ARM64 execution, package version and About dialog, browser
    rendering, GUI process health, and absence of unnecessary privileged services.
-4. Import a copied real AirSense 11 card; inspect detailed charts and repeat import
+4. **Later separately authorized real-data stage only:** import a copied real AirSense 11 card; inspect detailed charts and repeat import
    behavior. Start with manually supplied card copy before adding Wi-Fi complexity.
 5. Change a harmless preference, restart, and verify profile/settings persistence.
 6. Close OSCAR, stop gracefully, snapshot, restore into a second isolated root,

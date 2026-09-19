@@ -25,3 +25,14 @@ docker build --platform linux/arm64 --build-arg APP_REVISION="$(git rev-parse HE
 Only `container/` and the Dockerfile enter the build context. Infrastructure owns
 all Compose files and host mappings. See [handoff](docs/infrastructure-handoff.md)
 for the next action and candidate authorization boundary.
+
+The bridge-network diagnostic is blocked by unverified OrbStack proxy isolation.
+The [reviewed replacement design](docs/networkless-candidate-design.md) uses a
+network-none container and a temporary host loopback relay. Application helper
+is implemented; Infrastructure implements the relay. No revised execution yet.
+
+Synthetic helper tests (no network or Docker access):
+
+```sh
+python3 -m unittest discover -s tests -v
+```

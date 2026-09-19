@@ -4,3 +4,4 @@
 !container/autostart
 !container/menu.xml
 !container/healthcheck
+!container/cpap-stream-bridge

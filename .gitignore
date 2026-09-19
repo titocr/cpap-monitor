@@ -8,3 +8,4 @@
 data/
 staging/
 security-artifacts/
+__pycache__/
