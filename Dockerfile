@@ -2,6 +2,7 @@ FROM ghcr.io/linuxserver/baseimage-selkies@sha256:3d99d34dab0520a667f03a9c2b8e7a
 
 ARG TARGETARCH
 ENV START_DOCKER=false \
+    TITLE="Oscar" \
     HARDEN_DESKTOP=true \
     RESTART_APP=false \
     PIXELFLUX_WAYLAND=false \
