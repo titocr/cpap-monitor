@@ -1,3 +1,14 @@
+# Historical infrastructure handoff — superseded
+
+This file records the retired network-none/relay evaluation. Its approval requests,
+next actions and pre-import claims are historical and must not be executed as current
+instructions. Start with [current real-data status](standard-runtime.md) and the
+infrastructure repository's current CPAP runtime runbook. Standard config/card storage
+contains real health data and is not disposable. Earlier authorization applies only
+to the historical experiment it names.
+
+---
+
 # Infrastructure handoff: network-none helper-bearing image
 
 Application implementation: `27c2d794a42faeaa9e83033c3a06759e4a3c0afd`.
