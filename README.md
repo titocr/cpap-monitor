@@ -52,7 +52,7 @@ swift tools/o2ring-scan.swift 15
 
 Before scanning, put the ring on a finger so its display is awake, keep it near
 the Mac, and disconnect ViHealth or O2 Insight Pro on other devices. On first
-use, macOS may request Bluetooth access for Terminal or Codex. The scanner only
+use, macOS may request Bluetooth access for Terminal or the invoking agent host app. The scanner only
 reads advertisements; it does not connect, pair, download data, or change the
 ring. Use the advertised name shown by the scanner as `DEVICE_NAME` below.
 
